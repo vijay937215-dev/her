@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLYTHERIN'27 | CODE SWAP – ROUND 2 | WIE Technical Event</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Monaco Editor Loader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+</head>
+<body>
+  <!-- Continuous Animated Green Snake + Matrix + Particles Background -->
+  <canvas id="bg-particles"></canvas>
+  <div class="cyber-grid-overlay"></div>
+
+  <div class="app-shell">
+    <!-- Shared Top Header -->
+    <header class="topbar">
+      <div class="brand-lockup" id="brand-home-link" title="Return to Main Landing Page">
+        <div class="logo-slot-sm">
+          <img
+            src="./assets/slytherin27-logo.png"
+            alt="SLYTHERIN'27 Logo"
+            class="event-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="logo-placeholder-sm">LOGO</div>
+        </div>
+        <div class="brand-text">
+          <h1>SLYTHERIN'27 – WIE TECHNICAL EVENT</h1>
+          <p>Jeppiaar Engineering College • Code Swap – Round 2</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="nav-home-btn" class="btn-outline hidden" type="button" style="padding: 8px 12px;">
+          ⌂ Home
+        </button>
+        <div id="round-status-pill" class="pill waiting">
+          <span class="pill-dot"></span>
+          <span id="round-status-text">CONNECTING...</span>
+        </div>
+        <div id="countdown-timer" class="timer-box">--:--</div>
+        <button id="open-setup-btn" class="btn-outline" title="Database Connection Settings" style="padding: 8px 12px;">
+          ⚙ Setup
+        </button>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         VIEW 0: MAIN LANDING PAGE (Two Access Options inside ONE Website)
+         ==================================================================== -->
+    <main id="home-view" class="home-container">
+      <section class="home-hero">
+        <div class="hero-logo-showcase">
+          <div class="logo-slot-hero">
+            <img
+              src="./assets/slytherin27-logo.png"
+              alt="SLYTHERIN'27 Official Event Logo"
+              class="event-logo-img-hero"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="logo-placeholder-hero" style="display: none;">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 16C6.5 16 6.5 9 10.5 9C14.5 9 14.5 15.5 18 15.5C20 15.5 21 12 22 8" stroke="#00ff66" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="21.5" cy="7.5" r="2" fill="#00ff66"/>
+              </svg>
+              <span class="logo-slot-title">SLYTHERIN'27 LOGO</span>
+              <span class="logo-slot-hint">Place at assets/slytherin27-logo.png</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-badge">WIE TECHNICAL EVENT</div>
+        <h2 class="hero-title">SLYTHERIN'27</h2>
+        <p class="hero-subtitle">CODE SWAP – ROUND 2</p>
+        <p class="hero-desc">
+          Futuristic C Programming Competition Arena. Problem statements and expected outputs are
+          distributed on paper. Select your portal below to enter the competition or manage the round.
+        </p>
+
+        <div class="terminal-preview">
+          <div class="terminal-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <div><span class="terminal-line">$</span> gcc solution.c -O2 -Wall -o solution</div>
+          <div><span class="terminal-line">$</span> status: <span id="hero-terminal-status">Awaiting round initialization...</span></div>
+          <div><span class="terminal-line">$</span> mode: single-portal • visible C editor • server-synced timer</div>
+        </div>
+      </section>
+
+      <section class="portal-grid">
+        <div class="glass-panel portal-card">
+          <div>
+            <span class="portal-tag">// 01 • COMPETITOR PORTAL</span>
+            <h3>Participant Login</h3>
+            <p>
+              Register with your Name, Team Name, and Unique Participant ID to enter the Round 2
+              C coding workspace with syntax highlighting, line numbers, and one-time submission.
+            </p>
+          </div>
+          <button id="go-participant-btn" class="btn-glow" type="button" style="width: 100%;">
+            Participant Login →
+          </button>
+        </div>
+
+        <div class="glass-panel portal-card">
+          <div>
+            <span class="portal-tag">// 02 • COMMAND CENTER</span>
+            <h3>Admin Login</h3>
+            <p>
+              Secure organizer access to start/stop Round 2, set countdown duration, monitor live
+              submissions, run C sandbox evaluations, compare reference code, and export CSV results.
+            </p>
+          </div>
+          <button id="go-admin-btn" class="btn-outline" type="button" style="width: 100%; padding: 12px 22px; font-family: 'Orbitron', sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;">
+            Admin Login →
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ====================================================================
+         VIEW 1: PARTICIPANT LOGIN
+         ==================================================================== -->
+    <main id="participant-login-view" class="auth-container hidden">
+      <section class="glass-panel form-card">
+        <div class="form-card-header">
+          <h2>Participant Login</h2>
+          <button class="btn-outline back-home-btn" type="button" style="padding: 6px 12px; font-size: 12px;">
+            ← Back
+          </button>
+        </div>
+        <p class="form-sub">Enter your details to register or resume your Round 2 session.</p>
+
+        <div id="landing-alert" class="alert-banner hidden"></div>
+
+        <form id="participant-form">
+          <div class="field-group">
+            <label for="participant-name">Participant Name</label>
+            <input id="participant-name" class="input-cyber" type="text" placeholder="e.g., Arjun Kumar" required />
+          </div>
+          <div class="field-group">
+            <label for="team-name">Team Name</label>
+            <input id="team-name" class="input-cyber" type="text" placeholder="e.g., CyberSerpents" required />
+          </div>
+          <div class="field-group">
+            <label for="college-name">College Name</label>
+            <input id="college-name" class="input-cyber" type="text" value="Jeppiaar Engineering College" placeholder="e.g., Jeppiaar Engineering College" required />
+          </div>
+          <div class="field-group">
+            <label for="participant-id">Unique Participant ID</label>
+            <input id="participant-id" class="input-cyber" type="text" placeholder="e.g., SLY27-042" required />
+          </div>
+
+          <button id="enter-arena-btn" type="submit" class="btn-glow" style="width: 100%; margin-top: 8px;">
+            Enter Coding Workspace
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- ====================================================================
+         VIEW 2: PARTICIPANT WAITING ROOM
+         ==================================================================== -->
+    <section id="waiting-view" class="hidden">
+      <div class="glass-panel center-state-card">
+        <div class="hero-badge">REGISTERED • STANDBY</div>
+        <h2>Waiting for Admin to Start Round 2</h2>
+        <p id="waiting-participant-summary"></p>
+        <p>
+          Your C coding workspace will unlock automatically the moment the Event Administrator starts
+          Round 2. Please keep this tab open.
+        </p>
+        <div style="margin-top: 22px;">
+          <button id="waiting-logout-btn" class="btn-outline" type="button">Switch Participant</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 3: PARTICIPANT CODING WORKSPACE (Visible Monaco C Editor)
+         ==================================================================== -->
+    <main id="workspace-view" class="workspace-container hidden">
+      <div class="glass-panel workspace-header-bar">
+        <div class="participant-meta">
+          <span><strong>ID:</strong> <span id="ws-id"></span></span>
+          <span><strong>Name:</strong> <span id="ws-name"></span></span>
+          <span><strong>Team:</strong> <span id="ws-team"></span></span>
+          <span><strong>College:</strong> <span id="ws-college"></span></span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: var(--text-muted);">
+            Question &amp; expected output distributed on paper
+          </span>
+          <button id="format-code-btn" class="btn-outline" type="button">Format C Code</button>
+          <button id="submit-code-btn" class="btn-glow" type="button">Submit Final Code</button>
+        </div>
+      </div>
+
+      <div id="workspace-alert" class="alert-banner hidden"></div>
+
+      <div class="glass-panel editor-shell">
+        <div class="editor-toolbar">
+          <span class="editor-filename">solution.c — C (GCC) • Visible Editor</span>
+          <span id="editor-lock-badge" style="font-size: 12px; color: #6ee7b7; font-weight: 600;">
+            ● EDITOR UNLOCKED
+          </span>
+        </div>
+        <div id="monaco-editor-container"></div>
+      </div>
+    </main>
+
+    <!-- ====================================================================
+         VIEW 4: PARTICIPANT SUBMISSION CONFIRMATION
+         ==================================================================== -->
+    <section id="submitted-view" class="hidden">
+      <div class="glass-panel center-state-card">
+        <div class="hero-badge" style="border-color: var(--neon-green); color: #a7f3d0; background: rgba(0,255,102,0.14);">
+          SUBMISSION LOCKED &amp; RECORDED
+        </div>
+        <h2>Code Submitted Successfully</h2>
+        <p>
+          Your final C program has been securely recorded with a server-side timestamp. Editing is now locked.
+        </p>
+        <div class="terminal-preview" style="text-align: left; margin: 22px 0;">
+          <div><span class="terminal-line">Participant ID:</span> <span id="sub-id"></span></div>
+          <div><span class="terminal-line">Name:</span> <span id="sub-name"></span></div>
+          <div><span class="terminal-line">Submitted At:</span> <span id="sub-time"></span></div>
+          <div><span class="terminal-line">Completion Time:</span> <span id="sub-duration"></span></div>
+        </div>
+        <p style="font-size: 13px;">You may now wait for the organizers' announcement.</p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 5: ROUND EXPIRED / STOPPED LOCK SCREEN
+         ==================================================================== -->
+    <section id="expired-view" class="hidden">
+      <div class="glass-panel center-state-card">
+        <div class="hero-badge" style="border-color: var(--danger); color: #fca5a5; background: rgba(239,68,68,0.16);">
+          ROUND ENDED • EDITOR LOCKED
+        </div>
+        <h2>Time Expired / Round Stopped</h2>
+        <p>
+          Round 2 has ended and the coding workspace is now locked. No further submissions are accepted.
+        </p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 6: ADMIN LOGIN (Inside ONE Single Website)
+         ==================================================================== -->
+    <main id="admin-login-view" class="auth-container hidden">
+      <section class="glass-panel form-card">
+        <div class="form-card-header">
+          <h2>Admin Login</h2>
+          <button class="btn-outline back-home-btn" type="button" style="padding: 6px 12px; font-size: 12px;">
+            ← Back
+          </button>
+        </div>
+        <p class="form-sub">Authenticated organizer access for Round 2 Control Panel.</p>
+
+        <div id="admin-login-alert" class="alert-banner hidden"></div>
+
+        <form id="admin-login-form">
+          <div class="field-group">
+            <label for="admin-username">Admin Username or Email</label>
+            <input id="admin-username" class="input-cyber" type="text" placeholder="admin" required autocomplete="username" />
+          </div>
+          <div class="field-group">
+            <label for="admin-password">Password</label>
+            <input id="admin-password" class="input-cyber" type="password" placeholder="••••••••••••" required autocomplete="current-password" />
+          </div>
+          <button id="admin-login-btn" type="submit" class="btn-glow" style="width: 100%; margin-top: 8px;">
+            Unlock Admin Dashboard
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- ====================================================================
+         VIEW 7: ADMIN DASHBOARD (Inside ONE Single Website)
+         ==================================================================== -->
+    <main id="admin-dashboard-view" class="admin-container hidden">
+      <div class="admin-subbar">
+        <div>
+          <span class="portal-tag" style="margin-bottom: 2px;">// ADMIN COMMAND CENTER</span>
+          <h2 style="font-family: 'Orbitron', sans-serif; margin: 0; font-size: 20px;">Round 2 Live Control Dashboard</h2>
+        </div>
+        <button id="admin-logout-btn" class="btn-outline" type="button">Logout Admin</button>
+      </div>
+
+      <div id="admin-alert" class="alert-banner hidden"></div>
+
+      <!-- KPI Stats -->
+      <section class="stats-grid">
+        <div class="glass-panel stat-card">
+          <div class="stat-label">Registered Participants</div>
+          <div id="stat-participants" class="stat-value">0</div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="stat-label">Total Submissions</div>
+          <div id="stat-submissions" class="stat-value">0</div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="stat-label">Marked Correct</div>
+          <div id="stat-correct" class="stat-value" style="color: var(--neon-green);">0</div>
+        </div>
+        <div class="glass-panel stat-card">
+          <div class="stat-label">Selected Winners</div>
+          <div id="stat-winners" class="stat-value" style="color: var(--neon-green-soft);">0</div>
+        </div>
+      </section>
+
+      <!-- Round & Timer Controls -->
+      <section class="glass-panel controls-bar">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <label for="duration-minutes" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--neon-green-soft); font-weight: 700;">
+            Round Duration (min):
+          </label>
+          <input id="duration-minutes" class="input-cyber" type="number" min="1" max="240" value="30" style="width: 100px;" />
+          <button id="save-duration-btn" class="btn-outline" type="button">Set Duration</button>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button id="start-round-btn" class="btn-glow btn-success" type="button">▶ Start Round</button>
+          <button id="stop-round-btn" class="btn-glow btn-danger" type="button">■ Stop Round</button>
+          <button id="export-csv-btn" class="btn-outline" type="button">⬇ Export CSV</button>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-tab="submissions">Submissions &amp; Evaluation</button>
+        <button class="tab-btn" data-tab="participants">Registered Participants</button>
+        <button class="tab-btn" data-tab="reference">Reference Solution &amp; Test Cases</button>
+        <button class="tab-btn" data-tab="winners">Winners Leaderboard</button>
+      </div>
+
+      <!-- Tab 1: Submissions -->
+      <section id="tab-submissions" class="glass-panel table-wrap">
+        <table class="cyber-table">
+          <thead>
+            <tr>
+              <th>Participant ID</th>
+              <th>Name</th>
+              <th>Submitted At</th>
+              <th>Completion</th>
+              <th>Status</th>
+              <th>Errors</th>
+              <th>Winner</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="submissions-tbody">
+            <tr><td colspan="8" style="color: var(--text-muted); text-align: center;">Loading submissions...</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Tab 2: Participants -->
+      <section id="tab-participants" class="glass-panel table-wrap hidden">
+        <table class="cyber-table">
+          <thead>
+            <tr>
+              <th>Participant ID</th>
+              <th>Participant Name</th>
+              <th>Team Name</th>
+              <th>College Name</th>
+              <th>Registered At</th>
+              <th>Submission</th>
+            </tr>
+          </thead>
+          <tbody id="participants-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- Tab 3: Reference C Code & Test Cases -->
+      <section id="tab-reference" class="glass-panel hidden" style="padding: 24px;">
+        <h3 style="font-family: 'Orbitron', sans-serif; margin-top: 0;">Reference C Program &amp; Sandbox Test Cases</h3>
+        <p style="color: var(--text-muted); font-size: 13px;">
+          Stored securely in Supabase with Admin-only RLS. Participants can never access this data.
+        </p>
+
+        <div class="field-group">
+          <label for="reference-c-code">Reference C Solution</label>
+          <textarea id="reference-c-code" class="textarea-cyber" rows="11" placeholder="#include <stdio.h>&#10;int main(void) { ... }"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="test-cases-json">Test Cases (JSON Array: [{"name","stdin","expected_output"}])</label>
+          <textarea id="test-cases-json" class="textarea-cyber" rows="8"></textarea>
+        </div>
+
+        <button id="save-eval-config-btn" class="btn-glow" type="button">Save Reference &amp; Test Cases</button>
+      </section>
+
+      <!-- Tab 4: Winners -->
+      <section id="tab-winners" class="glass-panel table-wrap hidden">
+        <table class="cyber-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Participant ID</th>
+              <th>Name</th>
+              <th>Completion Time</th>
+              <th>Status</th>
+              <th>Remove</th>
+            </tr>
+          </thead>
+          <tbody id="winners-tbody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- Inspect & Compare Submission Modal (Admin) -->
+  <div id="inspect-modal" class="modal-backdrop">
+    <div class="glass-panel modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <div>
+          <h2 id="modal-title" style="font-family: 'Orbitron', sans-serif; margin: 0;">Inspect Submission</h2>
+          <p id="modal-subtitle" style="margin: 4px 0 0; color: var(--text-muted); font-size: 13px;"></p>
+        </div>
+        <button id="close-inspect-modal" class="btn-outline" type="button">✕ Close</button>
+      </div>
+
+      <div class="code-compare-grid">
+        <div class="code-box">
+          <div class="code-box-header">Participant C Submission</div>
+          <pre id="modal-participant-code"></pre>
+        </div>
+        <div class="code-box">
+          <div class="code-box-header">Admin Reference C Solution</div>
+          <pre id="modal-reference-code"></pre>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-green);">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="run-sandbox-eval-btn" class="btn-glow" type="button">⚡ Run Sandbox Evaluation</button>
+          <button class="btn-outline mark-status-btn" data-status="Correct" type="button" style="border-color: #00ff66; color: #6ee7b7;">✓ Correct</button>
+          <button class="btn-outline mark-status-btn" data-status="Incorrect" type="button" style="border-color: #ef4444; color: #fca5a5;">✕ Incorrect</button>
+          <button class="btn-outline mark-status-btn" data-status="Needs Review" type="button" style="border-color: #f59e0b; color: #fcd34d;">? Needs Review</button>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <label for="winner-rank-select" style="font-size: 12px; color: var(--neon-green-soft);">Winner Rank:</label>
+          <select id="winner-rank-select" class="select-cyber" style="width: 130px; padding: 8px 10px;">
+            <option value="">Not Winner</option>
+            <option value="1">1st Place</option>
+            <option value="2">2nd Place</option>
+            <option value="3">3rd Place</option>
+          </select>
+          <button id="save-winner-btn" class="btn-outline" type="button">Save Rank</button>
+        </div>
+      </div>
+
+      <div id="modal-eval-results" style="margin-top: 16px;"></div>
+    </div>
+  </div>
+
+  <!-- Database Connection Setup Modal (Non-secret URL & Anon Key only) -->
+  <div id="setup-modal" class="modal-backdrop">
+    <div class="glass-panel modal-card" style="max-width: 520px;">
+      <h2 style="font-family: 'Orbitron', sans-serif; margin-top: 0;">Supabase Connection</h2>
+      <p style="color: var(--text-muted); font-size: 13px;">
+        Enter your Supabase Project URL and public Anon Key (saved locally in this browser).
+      </p>
+      <div class="field-group">
+        <label for="cfg-url">Supabase Project URL</label>
+        <input id="cfg-url" class="input-cyber" type="url" placeholder="https://xxxx.supabase.co" />
+      </div>
+      <div class="field-group">
+        <label for="cfg-anon">Supabase Anon Key</label>
+        <input id="cfg-anon" class="input-cyber" type="text" placeholder="eyJhbGciOi..." />
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
+        <button id="close-setup-btn" class="btn-outline" type="button">Cancel</button>
+        <button id="save-setup-btn" class="btn-glow" type="button">Save &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/particles.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
